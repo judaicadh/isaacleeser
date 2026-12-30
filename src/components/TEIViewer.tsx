@@ -61,6 +61,39 @@ export default function TEIViewer({ teiXml }: { teiXml: string }) {
       pb.replaceWith(container);
     });
 
+    // Unreadable or uncertain text must stay visible to the reader
+    copy.querySelectorAll("gap").forEach((el) => {
+      const span = document.createElement("span");
+      span.className = "text-gray-500 dark:text-gray-400 italic";
+      span.textContent =
+          el.getAttribute("reason") === "untranscribed" ? "[not transcribed]" : "[illegible]";
+      el.replaceWith(span);
+    });
+    copy.querySelectorAll("unclear").forEach((el) => {
+      const span = document.createElement("span");
+      span.setAttribute("title", "Uncertain reading");
+      span.append(...Array.from(el.childNodes), "[?]");
+      el.replaceWith(span);
+    });
+
+    // TEI elements that need an HTML equivalent to display
+    const rename = (from: string, to: string) =>
+        copy.querySelectorAll(from).forEach((el) => {
+          const html = document.createElement(to);
+          html.append(...Array.from(el.childNodes));
+          el.replaceWith(html);
+        });
+    rename('hi[rend="underline"]', "u");
+    rename('hi[rend="sup"]', "sup");
+    rename('hi[rend="sub"]', "sub");
+    rename('hi[rend="italics"], emph[rend="italics"]', "em");
+    rename('hi[rend="bold"]', "strong");
+    rename("cell", "td");
+    rename("row", "tr");
+    rename("table", "table");
+    rename("item", "li");
+    rename("list", "ul");
+
     if (markedUp) {
       // <persName>
       copy.querySelectorAll("persName").forEach((el) => {

@@ -147,6 +147,14 @@ const itemNode = {
 };
 
 const pageGraph = [itemNode];
+
+// Transcriptions that nobody has checked yet must say so
+const DRAFT_NOTES = {
+    draft: "Draft transcription made by AI from the page images. It has not been proofread; check it against the original before quoting.",
+    "partial-draft": "Partial draft transcription made by AI from the page images. Some of the text is missing, and none of it has been proofread.",
+    ocr: "Uncorrected automatic text recognition. It has not been proofread, and spelling and column order may be wrong.",
+};
+const draftNote = DRAFT_NOTES[itemData.transcriptionStatus];
 ---
 
 <BaseLayout
@@ -197,6 +205,11 @@ const pageGraph = [itemNode];
             <!-- Viewer / transcription area -->
             <div class="mb-12 grid grid-cols-1 gap-6 lg:grid-cols-2 lg:gap-8 xl:gap-10">
                 <div class="min-h-[22rem] h-[55vh] max-h-[42rem] overflow-y-auto rounded-lg border border-accent-100 bg-paper-light p-4 shadow-sm dark:border-accent-200 dark:bg-gray-800 sm:p-5 md:h-[60vh] lg:h-[75vh]">
+                    {draftNote && (
+                            <p class="mb-4 rounded border border-accent-200 bg-accent-50 p-3 font-sans text-sm text-ink dark:bg-gray-900 dark:text-gray-200">
+                                {draftNote}
+                            </p>
+                    )}
                     {itemData.xml ? (
                             <TEILoader client:only="react" url={itemData.xml} />
                     ) : (
@@ -207,7 +220,13 @@ const pageGraph = [itemNode];
                 </div>
 
                 <div class="min-h-[30rem] h-[55vh] max-h-[42rem] overflow-hidden rounded-lg border border-accent-100 bg-paper-light shadow-sm dark:border-accent-200 dark:bg-gray-800 md:h-[60vh] lg:h-[75vh]">
-                    <Clover client:only="react" manifest={manifestUrls} />
+                    {manifestUrls ? (
+                            <Clover client:only="react" manifest={manifestUrls} />
+                    ) : (
+                            <div class="flex h-full items-center justify-center text-center text-gray-500 dark:text-gray-400">
+                                Images are not available online yet
+                            </div>
+                    )}
                 </div>
             </div>
 
@@ -268,7 +287,7 @@ const pageGraph = [itemNode];
                         <section>
                             <h3 class="mb-3 text-base font-serif text-gray-900 dark:text-gray-100">People</h3>
 
-                            {itemData.type?.toLowerCase() === "letter" ? (
+                            {itemData.type?.toLowerCase() === "letter" && makeLinksMulti(itemData.creators).length > 0 ? (
                                     <div class="space-y-3">
                                         <p class="text-sm leading-relaxed">
                                             <span class="font-sans text-gray-500 dark:text-gray-400">Sender:</span>{" "}
