@@ -19,20 +19,21 @@ const isHome = Astro.url.pathname === "/";
 ---
 
 <nav class="relative z-30 border-b border-accent-100 bg-paper-light/85 backdrop-blur-sm">
-    <div class="mx-auto flex max-w-screen-xl items-center justify-between gap-6 px-4 py-3 sm:px-6 lg:px-8">
+    <div class="mx-auto flex max-w-screen-xl items-center justify-between gap-2 sm:gap-6 px-4 py-3 sm:px-6 lg:px-8">
         <!-- Left: brand -->
         <a href="/" class="group flex items-center gap-3">
             {!isHome && (
-                <img src="/images/leeser-portrait.jpg" alt="" width="52" height="52" class="leeser-portrait h-13 w-13 shrink-0" />
+                <img src="/images/leeser-portrait.jpg" alt="" width="72" height="72" class="leeser-portrait h-14 w-14 shrink-0 sm:h-18 sm:w-18" />
             )}
             <span class="flex flex-col">
-                <span class="font-serif text-xl font-medium leading-tight text-ink sm:text-2xl">
+                <span class="whitespace-nowrap font-serif text-2xl font-semibold leading-none text-ink sm:text-3xl">
+                    Gershwind–Bennett
+                </span>
+                <span class="mt-1 whitespace-nowrap font-serif text-base font-medium leading-tight text-ink sm:text-2xl">
                     Isaac Leeser Digital Repository
                 </span>
-                <span class="mt-0.5 font-sans text-xs leading-snug text-ink-muted sm:text-[0.8rem]">
-                    <span class="block sm:inline">Gershwind–Bennett</span>
-                    <span class="hidden sm:inline" aria-hidden="true"> · </span>
-                    <span class="block sm:inline">Jesselson-Kaplan Atlantic Genizah Project</span>
+                <span class="mt-0.5 font-sans text-xs leading-snug text-ink-muted sm:text-sm">
+                    Jesselson-Kaplan Atlantic Genizah Project
                 </span>
             </span>
         </a>
