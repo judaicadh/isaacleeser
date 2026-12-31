@@ -15,6 +15,8 @@ const src = path.join(root, "leeser2_updated");
 const itemsPath = path.join(root, "src/data/items.json");
 const teiOut = path.join(root, "public/tei");
 const TAG = "leeser2_updated";
+// The Karp originals are at the Seminary, so its name is part of the collection name
+const KARP = "The Abraham J. Karp Collection of Judaica Americana, Jewish Theological Seminary";
 const PLACEHOLDER = "https://placehold.co/600x600.jpg?text=Image+Coming+Soon";
 // Longest text kept in items.json/Algolia; the complete text is always in the TEI file.
 const MAX_TEXT = 45000;
@@ -110,6 +112,7 @@ for (const r of recs) {
 }
 const shownBefore = new Set(items.filter((i) => live(current(i)) && MATCHED[ark(current(i).unique_identifier)] !== i.id).map((i) => i.id));
 for (const i of items) {
+  if (/Karp Collection/.test(i.collection)) i.collection = KARP;
   let r = current(i);
   const right = byArk.get(CORRECT[i.id]);
   if (live(right)) {
@@ -198,7 +201,7 @@ const collection = (r) => {
   if (/Whiteman/.test(c)) return ["Maxwell Whiteman Collection", null];
   if (/Kaplan/.test(c)) return ["Arnold and Deanne Kaplan Isaac Leeser Collection", "http://www.wikidata.org/wiki/Q124370244"];
   if (/American Jewish Historical Society/.test(loc + prov)) return ["American Jewish Historical Society", null];
-  if (/Karp Collection/.test(prov)) return ["The Abraham J. Karp Collection of Judaica Americana", "http://www.wikidata.org/wiki/Q124370279"];
+  if (/Karp Collection/.test(prov)) return [KARP, "http://www.wikidata.org/wiki/Q124370279"];
   if (/^ARC MS 2\b|^Arc\.MS\.2\b/.test(loc) || /ARC MS 2/.test(c)) return ["The Dropsie College Isaac Leeser Collection at the Penn Libraries", "http://www.wikidata.org/wiki/Q124516100"];
   if (/Morais/.test(c)) return ["Sabato Morais Collection (University of Pennsylvania)", null];
   return ["Penn Libraries", null];

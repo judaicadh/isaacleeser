@@ -30,7 +30,7 @@ const institutionIcons: Record<string, string> = {
   "American Jewish Historical Society": "/icons/AJHS.png",
   "The Jesselson Family Collection of Isaac Leeser Material": "/icons/Penn.png",
   "Arnold and Deanne Kaplan Isaac Leeser Collection": "/icons/Penn.png",
-  "The Abraham J. Karp Collection of Judaica Americana": "/icons/Penn.png",
+  "The Abraham J. Karp Collection of Judaica Americana, Jewish Theological Seminary": "/icons/JTS.png",
   "The Dropsie College Isaac Leeser Collection at the Penn Libraries": "/icons/Penn.png",
   "Penn Libraries": "/icons/Penn.png",
   "Sabato Morais Collection (University of Pennsylvania)": "/icons/Penn.png",
