@@ -42,10 +42,9 @@ const formatRecord = (record) => {
     thumbnail:
       record.thumbnail ||
       "https://placehold.co/600x600.jpg?text=Image+Coming+Soon",
+    // search shows items with images first (customRanking on this field)
     hasRealThumbnail:
-      record.thumbnail &&
-      record.thumbnail !==
-        "https://placehold.co/600x600.jpg?text=Image+Coming+Soon",
+      Boolean(record.thumbnail) && !record.thumbnail.includes("placehold.co"),
     creators: record.creators || [],
     contributors: record.contributors || [],
     subjects: record.subject || [],
