@@ -63,7 +63,7 @@ export default function TEIViewer({ teiXml }: { teiXml: string }) {
 
     // Unreadable or uncertain text must stay visible to the reader
     copy.querySelectorAll("gap").forEach((el) => {
-      const span = document.createElement("span");
+      const span = document.createElement("bdi"); // isolated, so it never sets a Hebrew line's direction
       span.className = "text-gray-500 dark:text-gray-400 italic";
       span.textContent =
           el.getAttribute("reason") === "untranscribed" ? "[not transcribed]" : "[illegible]";
@@ -216,9 +216,9 @@ export default function TEIViewer({ teiXml }: { teiXml: string }) {
           </div>
         </div>
 
-        {/* Viewer */}
+        {/* Viewer: each line takes its direction from its own text (Hebrew and Yiddish right to left) */}
         <div
-            className="prose max-w-none dark:text-accent-50 font-serif leading-relaxed text-lg sm:text-xl [&_p]:font-serif dark:prose-invert"
+            className="prose max-w-none dark:text-accent-50 font-serif leading-relaxed text-lg sm:text-xl [&_p]:font-serif dark:prose-invert [&_:is(p,li,td)]:text-start [&_:is(p,li,td)]:[unicode-bidi:plaintext]"
             dangerouslySetInnerHTML={{ __html: html }}
         />
       </div>

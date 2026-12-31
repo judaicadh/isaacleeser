@@ -1,11 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { algoliasearch } from "algoliasearch";
 import { CircleMarker, MapContainer, TileLayer, Tooltip, useMapEvents } from "react-leaflet";
 import type { LatLngBounds, Map as LeafletMap } from "leaflet";
 import Slider from "@mui/material/Slider";
 import "leaflet/dist/leaflet.css";
+import { searchSlugs } from "../search/client";
 
-const searchClient = algoliasearch("ZLPYTBTZ4R", "be46d26dfdb299f9bee9146b63c99c77");
 const HOME: [number, number] = [41, -48];
 const FIRST = 1810;
 const LAST = 1870;
@@ -68,12 +67,8 @@ export default function GeoSearch() {
         if (!q) return setFound(null);
         let current = true;
         const wait = setTimeout(() => {
-            searchClient
-                .searchSingleIndex<{ slug: string }>({
-                    indexName: "dev_Leeser",
-                    searchParams: { query: q, hitsPerPage: 1000, attributesToRetrieve: ["slug"], attributesToHighlight: [] },
-                })
-                .then((r) => current && setFound({ slugs: new Set(r.hits.map((h) => h.slug)), total: r.nbHits || 0 }))
+            searchSlugs(q)
+                .then((slugs) => current && setFound({ slugs: new Set(slugs), total: slugs.length }))
                 .catch(() => current && setSearchError(true));
         }, 300);
         return () => {

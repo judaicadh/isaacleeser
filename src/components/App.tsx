@@ -1,9 +1,7 @@
 import React, { useState, Fragment } from "react";
 import ReactDOM from "react-dom";
-import { algoliasearch } from "algoliasearch";
 import {
   InstantSearch,
-  PoweredBy,
   Stats,
   SearchBox,
   CurrentRefinements,
@@ -11,7 +9,6 @@ import {
   Pagination,
   useCurrentRefinements,
   SortBy,
-  usePoweredBy,
   RefinementList,
   useRefinementList,
   useClearRefinements,
@@ -21,11 +18,9 @@ import CustomHits from "./CustomHits";
 import { Dialog, Transition, DialogTitle, DialogPanel } from "@headlessui/react";
 import DateRangeSlider from "@components/DateRangeSlider";
 import dayjs from "dayjs";
+import { searchClient } from "../search/client";
 
-const searchClient = algoliasearch(
-  "ZLPYTBTZ4R",
-  "be46d26dfdb299f9bee9146b63c99c77",
-);
+
 const indexName = "dev_Leeser";
 function CustomClearRefinements({
   resetDate,
@@ -42,7 +37,7 @@ function CustomClearRefinements({
     dateRange.min !== defaultRange.min || dateRange.max !== defaultRange.max;
 
   const handleClick = () => {
-    refine(); // clear Algolia refinements
+    refine(); // clear the filters
     resetDate(); // reset date
   };
 
@@ -332,10 +327,9 @@ const App = () => {
 
     return (
         <InstantSearch
-            searchClient={searchClient}
+            searchClient={searchClient as any}
             indexName={indexName}
             future={{ preserveSharedStateOnUnmount: true }}
-            insights={true}
         >
             <div className="relative min-h-screen">
 
@@ -443,13 +437,6 @@ const App = () => {
                             <Stats
                                 classNames={{
                                     root: "text-sm text-ink-muted",
-                                }}
-                            />
-                            <PoweredBy
-                                classNames={{
-                                    root: "flex",
-                                    link: "flex items-center no-underline",
-                                    logo: "h-4 w-auto opacity-70 transition hover:opacity-100 dark:opacity-80",
                                 }}
                             />
                         </div>
