@@ -1,6 +1,7 @@
 ---
 const links = [
     { href: "/", label: "Search" },
+    { href: "/geosearch", label: "Map" },
 
     { href: "/contributors", label: "Contributors" },
     {
@@ -14,31 +15,36 @@ const links = [
     }
 
 ];
+const isHome = Astro.url.pathname === "/";
 ---
 
-<nav class="  border-b border-border">
-    <div class="mx-auto max-w-screen-xl px-4 py-3 flex items-center justify-between">
-        <!-- Left: stacked brand -->
-        <a href="/" class="flex flex-col items-start">
-            <span class="text-md font-sans tracking-wide text-primary">
-                Gershwind–Bennett
-            </span>
-            <span class="text-xl md:text-2xl font-serif text-accent-foreground leading-tight">
-                Isaac Leeser Digital Repository
-            </span>
-            <span class="text-md font-sans font-light italic text-primary mt-0.5">
-                Jesselson-Kaplan Atlantic Genizah Project
+<nav class="relative z-30 border-b border-accent-100 bg-paper-light/85 backdrop-blur-sm">
+    <div class="mx-auto flex max-w-screen-xl items-center justify-between gap-6 px-4 py-3 sm:px-6 lg:px-8">
+        <!-- Left: brand -->
+        <a href="/" class="group flex items-center gap-3">
+            {!isHome && (
+                <img src="/images/leeser-portrait.jpg" alt="" width="52" height="52" class="leeser-portrait h-13 w-13 shrink-0" />
+            )}
+            <span class="flex flex-col">
+                <span class="font-serif text-xl font-medium leading-tight text-ink sm:text-2xl">
+                    Isaac Leeser Digital Repository
+                </span>
+                <span class="mt-0.5 font-sans text-xs leading-snug text-ink-muted sm:text-[0.8rem]">
+                    <span class="block sm:inline">Gershwind–Bennett</span>
+                    <span class="hidden sm:inline" aria-hidden="true"> · </span>
+                    <span class="block sm:inline">Jesselson-Kaplan Atlantic Genizah Project</span>
+                </span>
             </span>
         </a>
 
         <!-- Right: nav (desktop) -->
-        <ul class="hidden md:flex items-center gap-8 text-sm font-medium">
+        <ul class="hidden md:flex items-center shrink-0 gap-8 font-sans text-base font-medium">
             {links.map(link => (
                     link.children ? (
                         <li class="relative group">
                             <button
                                     type="button"
-                                    class="inline-flex items-center gap-1 text-foreground/90 hover:text-accent transition-colors"
+                                    class="inline-flex items-center gap-1 text-ink underline-offset-8 decoration-accent-200 decoration-2 hover:underline transition-colors"
                                     aria-haspopup="true"
                                     aria-expanded="false"
                             >
@@ -47,12 +53,12 @@ const links = [
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 9l6 6 6-6" />
                                 </svg>
                             </button>
-                            <ul class="absolute right-0 top-full z-20 hidden group-hover:block group-focus-within:block min-w-[16rem] rounded-md border border-border bg-background/95 shadow-lg py-1">
+                            <ul class="absolute right-0 top-full z-20 hidden group-hover:block group-focus-within:block min-w-[16rem] rounded-md border border-accent-100 bg-paper-light shadow-lg py-1">
                                 {link.children.map(child => (
                                     <li>
                                         <a
                                                 href={child.href}
-                                                class="block px-4 py-2 text-foreground/90 hover:bg-card hover:text-accent transition-colors"
+                                                class="block px-4 py-2 text-ink hover:bg-accent-50 transition-colors"
                                         >
                                             {child.label}
                                         </a>
@@ -62,7 +68,7 @@ const links = [
                         </li>
                     ) : (
                         <li>
-                            <a href={link.href} class="text-foreground/90 hover:text-accent transition-colors">
+                            <a href={link.href} class="text-ink underline-offset-8 decoration-accent-200 decoration-2 hover:underline transition-colors">
                                 {link.label}
                             </a>
                         </li>
@@ -72,7 +78,7 @@ const links = [
 
         <!-- Mobile menu trigger -->
         <button
-                class="md:hidden inline-flex items-center justify-center rounded-md px-3 py-2 text-foreground/80 hover:bg-card hover:shadow-sm transition"
+                class="md:hidden inline-flex items-center justify-center rounded-md px-3 py-2 text-ink hover:bg-accent-50 transition"
                 aria-label="Open menu"
                 aria-expanded="false"
                 data-mobile-menu-trigger
@@ -84,12 +90,12 @@ const links = [
     </div>
 
     <!-- Mobile nav (hidden by default) -->
-    <div class="md:hidden border-t border-border/70 bg-background/95" data-mobile-menu hidden>
+    <div class="md:hidden border-t border-accent-100 bg-paper-light" data-mobile-menu hidden>
         <ul class="px-4 py-3 space-y-2 text-sm">
             {links.map(link => (
                     link.children ? (
                         <li>
-                            <span class="block px-2 py-2 text-foreground/70 font-medium">
+                            <span class="block px-2 py-2 text-ink-muted font-medium">
                                 {link.label}
                             </span>
                             <ul class="pl-4 space-y-1">
@@ -97,7 +103,7 @@ const links = [
                                     <li>
                                         <a
                                                 href={child.href}
-                                                class="block px-2 py-2 rounded-md text-foreground/90 hover:bg-card hover:text-accent transition"
+                                                class="block px-2 py-2 rounded-md text-ink hover:bg-accent-50 transition"
                                         >
                                             {child.label}
                                         </a>
@@ -109,7 +115,7 @@ const links = [
                         <li>
                             <a
                                     href={link.href}
-                                    class="block px-2 py-2 rounded-md text-foreground/90 hover:bg-card hover:text-accent transition"
+                                    class="block px-2 py-2 rounded-md text-ink hover:bg-accent-50 transition"
                             >
                                 {link.label}
                             </a>

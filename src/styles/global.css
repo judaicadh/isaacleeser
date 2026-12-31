@@ -2,24 +2,33 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@import "@fontsource-variable/lora";
-@import "@fontsource-variable/epilogue";
-@import "@fontsource/kavivanar";
+@import "@fontsource-variable/eb-garamond";
+@import "@fontsource-variable/eb-garamond/wght-italic.css";
+@import "@fontsource-variable/source-sans-3";
+@import "@fontsource-variable/source-sans-3/wght-italic.css";
+@import "@fontsource/la-belle-aurore";
+@import "@fontsource/david-libre";
 @plugin "flowbite/plugin";
 @theme {
-  --color-paper-light: #fdfaf6;
-  --color-paper: #f8f4ec;
-  --color-paper-dark: #ede7dd;
-  --color-ink-hover: #221d1b;
-  --color-ink: #2f2a26;
-  --color-ink-muted: #5a5046;
+  /* soft greys and black ink, after the Leeser portrait */
+  --color-paper-light: #ffffff;
+  --color-paper: #f6f6f5;
+  --color-paper-dark: #e6e6e4;
+  --color-ink-hover: #000000;
+  --color-ink: #1f1f1f;
+  --color-ink-muted: #4d4d4b;
 
-  --color-accent-50: #fdf4e7;
-  --color-accent-100: #f5e2c5;
-  --color-accent-200: #e6cba1;
+  --color-accent-50: #f1f1ef;
+  --color-accent-100: #dcdcd9;
+  --color-accent-200: #b9b9b5;
 
-  --font-heading: Neuton, serif;
-  --font-body: "Lora Variable", serif;
+  /* Garamond for headings and letters, Source Sans for menus and details */
+  --font-heading: "EB Garamond Variable", "David Libre", Georgia, serif;
+  --font-serif: "EB Garamond Variable", "David Libre", Georgia, serif;
+  --font-sans: "Source Sans 3 Variable", "David Libre", system-ui, sans-serif;
+  --font-body: "Source Sans 3 Variable", "David Libre", system-ui, sans-serif;
+  --font-script: "La Belle Aurore", cursive;
+  --font-hebrew: "David Libre", serif;
 }
 .bg-paper-texture {
   @apply bg-paper;
@@ -30,9 +39,25 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: url("/images/LeeserLetter1.jpg") no-repeat center/cover;
+  background: url("/images/letter-background.webp") no-repeat center/cover;
   opacity: 0.1;
   pointer-events: none;
+}
+/* Faded handwriting behind every page */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url("/images/letter-background.webp") no-repeat center/cover;
+  opacity: 0.13;
+  pointer-events: none;
+}
+/* Round portrait whose edge fades into the page */
+.leeser-portrait {
+  border-radius: 9999px;
+  -webkit-mask-image: radial-gradient(circle closest-side, #000 90%, transparent 100%);
+  mask-image: radial-gradient(circle closest-side, #000 90%, transparent 100%);
 }
 @layer base {
   body {

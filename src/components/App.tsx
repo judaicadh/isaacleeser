@@ -337,19 +337,32 @@ const App = () => {
             future={{ preserveSharedStateOnUnmount: true }}
             insights={true}
         >
-            <div className="relative min-h-screen bg-paper">
-                <div className="pointer-events-none absolute inset-0 bg-[url('/images/LeeserLetter1.jpg')] bg-cover bg-center opacity-[0.06]" />
+            <div className="relative min-h-screen">
 
                 <main className="relative z-10 mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
                     <section className="mx-auto max-w-5xl pt-5 pb-3">
-                        <div className="space-y-2">
-                            <h1 className="font-serif text-3xl leading-tight text-ink sm:text-4xl lg:text-5xl">
-                                Isaac Leeser Digital Repository
-                            </h1>
-
-                            <p className="max-w-3xl text-base leading-7 text-ink-muted sm:text-lg">
-                                Search letters, sermons, pamphlets, and related materials from Penn’s collections and from partner institutions.
-                            </p>
+                        <div className="flex flex-col items-center gap-6 text-center md:flex-row md:gap-10 md:text-left">
+                            <img
+                                src="/images/leeser-portrait.jpg"
+                                alt="Portrait of Isaac Leeser over a handwritten letter"
+                                width={176}
+                                height={176}
+                                className="leeser-portrait h-44 w-44 shrink-0"
+                            />
+                            <div>
+                                <h1 className="font-serif text-4xl font-medium leading-tight text-ink sm:text-5xl lg:text-6xl">
+                                    Isaac Leeser Digital Repository
+                                </h1>
+                                <p className="mt-3 font-script text-2xl leading-snug text-ink sm:text-3xl">
+                                    “To learn and to teach, to observe and to do.”
+                                </p>
+                                <p lang="he" dir="rtl" className="mt-1 font-hebrew text-xl text-ink md:text-left">
+                                    ללמוד וללמד לשמור ולעשות
+                                </p>
+                                <p className="mt-3 max-w-3xl text-base leading-7 text-ink-muted sm:text-lg">
+                                    Search letters, sermons, pamphlets, and related materials from Penn’s collections and from partner institutions.
+                                </p>
+                            </div>
                         </div>
 
                         <div className="mt-5 rounded-xl border border-accent-100/80 bg-paper-light/90 p-3.5 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">

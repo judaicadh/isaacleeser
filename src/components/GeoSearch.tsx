@@ -1,215 +1,340 @@
-import React, { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { algoliasearch } from "algoliasearch";
-import {Configure, InstantSearch, useInfiniteHits, SearchBox, useGeoSearch} from "react-instantsearch";
-import { MapContainer, TileLayer, useMap } from "react-leaflet";
-
-import { GeoHits } from "./GeoHits";
-import DateRangeSlider from "./DateRangeSlider.tsx";
+import { CircleMarker, MapContainer, TileLayer, Tooltip, useMapEvents } from "react-leaflet";
+import type { LatLngBounds, Map as LeafletMap } from "leaflet";
+import Slider from "@mui/material/Slider";
 import "leaflet/dist/leaflet.css";
-import dayjs from "dayjs";
-import * as L from "leaflet";
-import type { Map as LeafletMap } from "leaflet";
-import type {LetterHit} from "../types/types.ts";
 
-// ⚡ Your Algolia credentials
-const searchClient = algoliasearch(
-    "ZLPYTBTZ4R",
-    "be46d26dfdb299f9bee9146b63c99c77"
-);
+const searchClient = algoliasearch("ZLPYTBTZ4R", "be46d26dfdb299f9bee9146b63c99c77");
+const HOME: [number, number] = [41, -48];
+const FIRST = 1810;
+const LAST = 1870;
 
-type ResetViewButtonProps = {
-    center: [number, number];
-    zoom: number;
+// slug, title, date, date as a number (18460109), collection, type, has images
+type Letter = [string, string, string, number | null, number, number, 0 | 1];
+type Place = { name: string; page: string; lat: number; lng: number; items: Letter[] };
+type MapData = {
+    collections: string[];
+    types: string[];
+    places: Place[];
+    unmapped: { name: string; page: string; count: number }[];
 };
 
-function PlacesCount() {
-    const { items } = useGeoSearch<LetterHit>();
+const keyOf = (p: Place) => `${p.name}|${p.lat.toFixed(1)}|${p.lng.toFixed(1)}`;
+const letters = (n: number) => `${n.toLocaleString()} ${n === 1 ? "item" : "items"}`;
+const field =
+    "h-11 w-full rounded-lg border border-accent-200 bg-paper-light px-3 text-base text-ink focus:outline-none focus:ring-2 focus:ring-accent-200";
 
-    // Count unique places
-    const uniquePlaces = new Set(
-        items.map((hit) => hit.fromLocation || "Unknown location")
-    );
-
-    const placeCount = uniquePlaces.size;
-    const itemCount = items.length;
-
-    return (
-        <p className="px-4 py-2 text-sm text-ink-muted dark:text-gray-400">
-            {placeCount.toLocaleString()} {placeCount === 1 ? "place" : "places"} in view ·{" "}
-            {itemCount.toLocaleString()} {itemCount === 1 ? "document" : "documents"}
-        </p>
-    );
-}
-function ResetViewButton({ center, zoom }: ResetViewButtonProps) {
-    const map = useMap();
-
-    useEffect(() => {
-        const HomeControl = L.Control.extend({
-            onAdd: () => {
-                const div = L.DomUtil.create(
-                    "div",
-                    "leaflet-bar leaflet-control leaflet-control-custom"
-                );
-
-                div.innerHTML = `
-          <svg xmlns="http://www.w3.org/2000/svg"
-               fill="currentColor" viewBox="0 0 24 24"
-               class="w-6 h-6 text-gray-700 hover:text-ink transition-colors">
-            <path d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.25 8.25a.75.75 0 0 1-1.06 1.06L19.5 12.06V20.25A1.75 1.75 0 0 1 17.75 22h-3a.75.75 0 0 1-.75-.75V16.5a.75.75 0 0 0-.75-.75h-2.5a.75.75 0 0 0-.75.75v4.75a.75.75 0 0 1-.75.75h-3A1.75 1.75 0 0 1 4.5 20.25V12.06l-1.22 1.22a.75.75 0 1 1-1.06-1.06l8.25-8.25z"/>
-          </svg>
-        `;
-
-                div.title = "Reset to home";
-                div.style.cursor = "pointer";
-                div.style.backgroundColor = "white";
-                div.style.width = "34px";
-                div.style.height = "34px";
-                div.style.display = "flex";
-                div.style.alignItems = "center";
-                div.style.justifyContent = "center";
-
-                div.onclick = () => {
-                    map.setView(center, zoom, { animate: true });
-                };
-
-                return div;
-            },
-        });
-
-        const homeControl = new HomeControl({ position: "topleft" });
-        map.addControl(homeControl);
-
-        return () => {
-            map.removeControl(homeControl);
-        };
-    }, [map, center, zoom]);
-
+function WatchView({ onMove }: { onMove: (b: LatLngBounds, zoom: number) => void }) {
+    const map = useMapEvents({ moveend: report, resize: report });
+    function report() {
+        onMove(map.getBounds(), map.getZoom());
+    }
+    useEffect(report, [map]);
     return null;
 }
 
-// Helper to compute radius (meters) from map bounds
-function getRadiusFromBounds(bounds: L.LatLngBounds) {
-    const center = bounds.getCenter();
-    const ne = bounds.getNorthEast();
-    return center.distanceTo(ne);
-}
+export default function GeoSearch() {
+    const start = useMemo(() => new URLSearchParams(window.location.search), []);
+    const year = (k: string, d: number) => Math.min(LAST, Math.max(FIRST, Number(start.get(k)) || d));
 
-function GeoSearch() {
-    const [lat, setLat] = useState(30);
-    const [lng, setLng] = useState(-30);
-    const [radius, setRadius] = useState(5000000);
-    const [selectedPlace, setSelectedPlace] = useState<string | null>(null);
-    const mapRef = useRef<LeafletMap | null>(null);
+    const [data, setData] = useState<MapData | null>(null);
+    const [failed, setFailed] = useState(false);
+    const [query, setQuery] = useState(start.get("q") || "");
+    const [found, setFound] = useState<{ slugs: Set<string>; total: number } | null>(null);
+    const [searchError, setSearchError] = useState(false);
+    const [years, setYears] = useState<[number, number]>([year("start", FIRST), year("end", LAST)]);
+    const [collection, setCollection] = useState(start.get("collection") || "");
+    const [type, setType] = useState(start.get("type") || "");
+    const [images, setImages] = useState(start.get("images") === "1");
+    const [selected, setSelected] = useState<string | null>(start.get("place"));
+    const [bounds, setBounds] = useState<LatLngBounds | null>(null);
+    const [zoom, setZoom] = useState(3);
+    const [shown, setShown] = useState(50);
+    const map = useRef<LeafletMap | null>(null);
+    const panel = useRef<HTMLDivElement | null>(null);
 
     useEffect(() => {
-        if (!mapRef.current) return;
-
-        const map = mapRef.current;
-
-        const handler = () => {
-            const center = map.getCenter();
-            setLat(center.lat);
-            setLng(center.lng);
-            setRadius(getRadiusFromBounds(map.getBounds()));
-        };
-
-        map.on("moveend", handler);
-
-        return () => {
-            map.off("moveend", handler);
-        };
+        fetch("/map-data.json")
+            .then((r) => (r.ok ? r.json() : Promise.reject(r.status)))
+            .then(setData)
+            .catch(() => setFailed(true));
     }, []);
 
+    // Words are looked up in the full search index, so transcriptions are searched too
+    useEffect(() => {
+        const q = query.trim();
+        setSearchError(false);
+        if (!q) return setFound(null);
+        let current = true;
+        const wait = setTimeout(() => {
+            searchClient
+                .searchSingleIndex<{ slug: string }>({
+                    indexName: "dev_Leeser",
+                    searchParams: { query: q, hitsPerPage: 1000, attributesToRetrieve: ["slug"], attributesToHighlight: [] },
+                })
+                .then((r) => current && setFound({ slugs: new Set(r.hits.map((h) => h.slug)), total: r.nbHits || 0 }))
+                .catch(() => current && setSearchError(true));
+        }, 300);
+        return () => {
+            current = false;
+            clearTimeout(wait);
+        };
+    }, [query]);
+
+    // Keep the address up to date so a view can be shared
+    useEffect(() => {
+        const p = new URLSearchParams();
+        if (query.trim()) p.set("q", query.trim());
+        if (years[0] !== FIRST) p.set("start", String(years[0]));
+        if (years[1] !== LAST) p.set("end", String(years[1]));
+        if (collection) p.set("collection", collection);
+        if (type) p.set("type", type);
+        if (images) p.set("images", "1");
+        if (selected) p.set("place", selected);
+        const wait = setTimeout(() => window.history.replaceState(null, "", p.size ? `?${p}` : window.location.pathname), 300);
+        return () => clearTimeout(wait);
+    }, [query, years, collection, type, images, selected]);
+
+    const allYears = years[0] === FIRST && years[1] === LAST;
+    const matching = useMemo(() => {
+        if (!data) return [];
+        return data.places
+            .map((p) => ({
+                ...p,
+                key: keyOf(p),
+                items: p.items.filter(
+                    (i) =>
+                        (!found || found.slugs.has(i[0])) &&
+                        (allYears || (i[3] !== null && i[3] >= years[0] * 10000 && i[3] < (years[1] + 1) * 10000)) &&
+                        (!collection || data.collections[i[4]] === collection) &&
+                        (!type || data.types[i[5]] === type) &&
+                        (!images || i[6] === 1),
+                ),
+            }))
+            .filter((p) => p.items.length)
+            .sort((a, b) => b.items.length - a.items.length); // big circles first, small ones on top
+    }, [data, found, years, allYears, collection, type, images]);
+
+    const inView = matching.filter((p) => !bounds || bounds.contains([p.lat, p.lng]));
+    const total = matching.reduce((n, p) => n + p.items.length, 0);
+    const place = matching.find((p) => p.key === selected);
+    const placeLetters = useMemo(
+        () => (place ? [...place.items].sort((a, b) => (a[3] ?? 99999999) - (b[3] ?? 99999999)) : []),
+        [place],
+    );
+    const filtered = Boolean(query || collection || type || images || !allYears);
+
+    const choose = (p: Place | null, fly = false) => {
+        setSelected(p ? keyOf(p) : null);
+        setShown(50);
+        panel.current?.scrollTo({ top: 0 });
+        if (p && fly) map.current?.flyTo([p.lat, p.lng], Math.max(map.current.getZoom(), 6), { duration: 0.8 });
+    };
+    const reset = () => {
+        setQuery("");
+        setYears([FIRST, LAST]);
+        setCollection("");
+        setType("");
+        setImages(false);
+        choose(null);
+        map.current?.setView(HOME, 3);
+    };
+
+    if (failed)
+        return <p className="py-8 text-lg text-ink">The map could not be loaded. Please refresh the page to try again.</p>;
+
     return (
-
-        <>
-
-{/*
-            <header className="header">
-                <h1 className="header-title">
-                    <a href="/">Leeser Letters GeoSearch</a>
-                </h1>
-                <p className="header-subtitle">
-                    Powered by{" "}
-                    <a href="https://github.com/algolia/react-instantsearch">
-                        React InstantSearch
-                    </a>{" "}
-                    + Leaflet
-                </p>
-            </header>
-*/}
-
-            <InstantSearch searchClient={searchClient} indexName="dev_Leeser" insights={true}>
-                {/* Top controls: Search + Date slider */}
-                <div className="p-4 border-b dark:border-gray-700 bg-white dark:bg-gray-900">
-
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
-                        <div className="md:col-span-2 col-span-1">
-                            <SearchBox
-                                placeholder="Search for documents..."
-                                classNames={{
-                                    root: "w-full",
-                                    form: "flex",
-                                    input:
-                                        "w-full px-3 py-2 border rounded focus:outline-none focus:ring",
-                                    submit: "hidden",
-                                    reset: "hidden",
-                                }}
-                            />
-                        </div>
-                        <div className="md:col-span-1 col-span-1">
-                            <DateRangeSlider
-                                minTimestamp={dayjs("1810-01-01").unix()}
-                                maxTimestamp={dayjs("1870-12-31").unix()}
-                                dateFields={["unix"]}
-                                title="Filter by Date"
-                            />
-                        </div>
-                    </div>
-                </div>
-
-                {/* Two-pane layout: map + sidebar */}
-                <div className="grid grid-cols-1 md:grid-cols-3 h-[80vh]">
-                    {/* Map */}
-                    <div className="col-span-2 relative">
-                        <MapContainer
-                            className="map h-full w-full rounded-lg shadow"
-                            center={[lat, lng]}
-                            scrollWheelZoom
-                            doubleClickZoom
-                            zoom={3}
-                            minZoom={2}
-                            ref={mapRef} // 👈 get map instance
-                        >
-                            <TileLayer
-                                attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
-                                url="https://api.maptiler.com/maps/dataviz/{z}/{x}/{y}.png?key=xtsVilWwgs7xgbwS6FUT"
-                            />
-                            <GeoHits mode="map" selectedPlace={selectedPlace} setSelectedPlace={setSelectedPlace} />
-                            <ResetViewButton center={[30, -30]} zoom={3} />
-                        </MapContainer>
-                    </div>
-
-                    {/* Algolia config updates */}
-                    <Configure
-                        aroundLatLng={`${lat},${lng}`}
-                        aroundRadius={radius}
-                        hitsPerPage={2000}
+        <div className="overflow-hidden rounded-xl border border-accent-100 bg-paper-light shadow-sm">
+            {/* Filters */}
+            <div className="grid gap-4 border-b border-accent-100 p-4 sm:grid-cols-2 lg:grid-cols-[2fr_1.4fr_1fr_1.6fr] lg:items-end">
+                <label className="text-sm font-medium text-ink">
+                    Search the letters
+                    <input
+                        type="search"
+                        value={query}
+                        onChange={(e) => setQuery(e.target.value)}
+                        placeholder="A name, subject or phrase"
+                        className={`${field} mt-1 font-normal`}
                     />
-
-                    {/* Sidebar */}
-                    <div className="col-span-1 flex flex-col h-[80vh] border-l border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900">
-                        <h2 className="text-lg font-serif p-4 border-b dark:border-gray-700">
-                            Places in View
-                        </h2>
-                        <PlacesCount />   {/* 👈 add count here */}
-                        <GeoHits mode="list" selectedPlace={selectedPlace} setSelectedPlace={setSelectedPlace} />
-
-                    </div>
+                </label>
+                <label className="text-sm font-medium text-ink">
+                    Collection
+                    <select value={collection} onChange={(e) => setCollection(e.target.value)} className={`${field} mt-1 font-normal`}>
+                        <option value="">All collections</option>
+                        {data && [...data.collections].sort().map((c) => <option key={c}>{c}</option>)}
+                    </select>
+                </label>
+                <label className="text-sm font-medium text-ink">
+                    Type
+                    <select value={type} onChange={(e) => setType(e.target.value)} className={`${field} mt-1 font-normal`}>
+                        <option value="">All types</option>
+                        {data && [...data.types].sort().map((t) => <option key={t}>{t}</option>)}
+                    </select>
+                </label>
+                <div className="px-2 text-sm font-medium text-ink">
+                    Years: {years[0]}–{years[1]}
+                    <Slider
+                        value={years}
+                        min={FIRST}
+                        max={LAST}
+                        onChange={(_, v) => setYears(v as [number, number])}
+                        getAriaLabel={(i) => (i ? "Last year" : "First year")}
+                        valueLabelDisplay="auto"
+                        sx={{ color: "#37474F", display: "block" }}
+                    />
                 </div>
-            </InstantSearch>
-        </>
+            </div>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-accent-100 px-4 py-2.5 text-base text-ink">
+                <span aria-live="polite">
+                    {data ? `${letters(total)} from ${matching.length} ${matching.length === 1 ? "place" : "places"}` : "Loading the map…"}
+                </span>
+                <label className="flex items-center gap-2">
+                    <input type="checkbox" checked={images} onChange={(e) => setImages(e.target.checked)} className="h-4 w-4 accent-[#37474F]" />
+                    Only items with images
+                </label>
+                {(filtered || selected) && (
+                    <button type="button" onClick={reset} className="underline underline-offset-4 hover:no-underline">
+                        Start over
+                    </button>
+                )}
+                {!allYears && <span className="text-sm text-ink-muted">Undated items are hidden while years are set.</span>}
+                {found && found.total > found.slugs.size && (
+                    <span className="text-sm text-ink-muted">Only the best 1,000 of {found.total.toLocaleString()} matches are used. Add a word to narrow it.</span>
+                )}
+                {searchError && <span className="text-sm text-red-800">The word search is not responding. Please try again.</span>}
+            </div>
+
+            <div className="grid md:h-[72vh] md:grid-cols-[minmax(0,1fr)_22rem] lg:grid-cols-[minmax(0,1fr)_26rem]">
+                {/* Map */}
+                <div className="relative z-0 h-[55vh] md:h-full">
+                    <MapContainer className="h-full w-full" center={HOME} zoom={3} minZoom={2} worldCopyJump ref={map}>
+                        <TileLayer
+                            attribution='&copy; <a href="https://www.maptiler.com/copyright/">MapTiler</a> &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+                            url="https://api.maptiler.com/maps/dataviz/{z}/{x}/{y}.png?key=xtsVilWwgs7xgbwS6FUT"
+                        />
+                        <WatchView
+                            onMove={(b, z) => {
+                                setBounds(b);
+                                setZoom(z);
+                            }}
+                        />
+                        {matching.map((p) => {
+                            const on = p.key === selected;
+                            return (
+                                <CircleMarker
+                                    key={p.key}
+                                    center={[p.lat, p.lng]}
+                                    radius={(4 + Math.sqrt(p.items.length) * 0.85) * Math.min(1.4, zoom / 4)}
+                                    pathOptions={{
+                                        color: "#ffffff",
+                                        weight: on ? 3 : 1.5,
+                                        fillColor: on ? "#a3341f" : "#37474F",
+                                        fillOpacity: on ? 0.95 : 0.75,
+                                    }}
+                                    eventHandlers={{ click: () => choose(p) }}
+                                >
+                                    <Tooltip direction="top">
+                                        <strong>{p.name}</strong> · {letters(p.items.length)}
+                                    </Tooltip>
+                                </CircleMarker>
+                            );
+                        })}
+                    </MapContainer>
+                </div>
+
+                {/* Places, or the letters of one place */}
+                <div ref={panel} className="max-h-[70vh] overflow-y-auto border-t border-accent-100 md:max-h-none md:border-l md:border-t-0">
+                    {place ? (
+                        <>
+                            <div className="sticky top-0 z-10 border-b border-accent-100 bg-paper-light px-4 py-3">
+                                <button type="button" onClick={() => choose(null)} className="text-sm text-ink-muted hover:underline">
+                                    ← All places
+                                </button>
+                                <h2 className="font-serif text-2xl font-medium text-ink">{place.name}</h2>
+                                <p className="text-sm">
+                                    {letters(place.items.length)}
+                                    {place.page && (
+                                        <>
+                                            {" · "}
+                                            <a href={`/geography/${place.page}`} className="text-ink underline underline-offset-4">
+                                                Open the page for this place
+                                            </a>
+                                        </>
+                                    )}
+                                </p>
+                            </div>
+                            <ul className="divide-y divide-accent-100">
+                                {placeLetters.slice(0, shown).map((i) => (
+                                    <li key={i[0]}>
+                                        <a href={`/item/${encodeURIComponent(i[0])}`} className="block px-4 py-3 hover:bg-accent-50">
+                                            <span className="block text-base leading-snug text-ink">{i[1]}</span>
+                                            <span className="text-sm text-ink-muted">
+                                                {i[2] || "Undated"}
+                                                {!i[6] && " · no images yet"}
+                                            </span>
+                                        </a>
+                                    </li>
+                                ))}
+                            </ul>
+                            {placeLetters.length > shown && (
+                                <button
+                                    type="button"
+                                    onClick={() => setShown(shown + 100)}
+                                    className="m-4 rounded-lg border border-accent-200 px-4 py-2 text-base text-ink hover:bg-accent-50"
+                                >
+                                    Show more ({(placeLetters.length - shown).toLocaleString()} left)
+                                </button>
+                            )}
+                        </>
+                    ) : (
+                        <>
+                            <div className="sticky top-0 z-10 border-b border-accent-100 bg-paper-light px-4 py-3">
+                                <h2 className="font-serif text-2xl font-medium text-ink">Places on this part of the map</h2>
+                                <p className="text-sm">Choose a place here or on the map to see what was written there.</p>
+                            </div>
+                            <ul className="divide-y divide-accent-100">
+                                {inView.map((p) => (
+                                    <li key={p.key}>
+                                        <button
+                                            type="button"
+                                            onClick={() => choose(p, true)}
+                                            className="flex w-full items-baseline justify-between gap-4 px-4 py-2.5 text-left text-base text-ink hover:bg-accent-50"
+                                        >
+                                            <span>{p.name}</span>
+                                            <span className="tabular-nums text-ink-muted">{p.items.length.toLocaleString()}</span>
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                            {data && !inView.length && (
+                                <p className="p-4 text-base">
+                                    {matching.length ? "Nothing in this area. Zoom out or drag the map." : "Nothing matches. Try fewer filters."}
+                                </p>
+                            )}
+                            {data && !filtered && data.unmapped.length > 0 && (
+                                <details className="border-t border-accent-100 px-4 py-3 text-base text-ink">
+                                    <summary className="cursor-pointer">
+                                        {letters(data.unmapped.reduce((n, u) => n + u.count, 0))} from places not on the map yet
+                                    </summary>
+                                    <ul className="mt-2 space-y-1">
+                                        {data.unmapped.map((u) => (
+                                            <li key={u.name}>
+                                                {u.page ? (
+                                                    <a href={`/geography/${u.page}`} className="underline underline-offset-4">{u.name}</a>
+                                                ) : (
+                                                    u.name
+                                                )}{" "}
+                                                ({u.count})
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </details>
+                            )}
+                        </>
+                    )}
+                </div>
+            </div>
+        </div>
     );
 }
-
-export default GeoSearch;

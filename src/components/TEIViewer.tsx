@@ -218,7 +218,7 @@ export default function TEIViewer({ teiXml }: { teiXml: string }) {
 
         {/* Viewer */}
         <div
-            className="prose max-w-none dark:text-accent-50 font-sans leading-relaxed text-sm sm:text-base dark:prose-invert"
+            className="prose max-w-none dark:text-accent-50 font-serif leading-relaxed text-lg sm:text-xl [&_p]:font-serif dark:prose-invert"
             dangerouslySetInnerHTML={{ __html: html }}
         />
       </div>
