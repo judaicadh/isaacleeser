@@ -39,6 +39,9 @@ const institutionIcons: Record<string, string> = {
   "Princeton University Library": "/icons/Princeton.png",
   "Florida Atlantic University Libraries": "/icons/FAU.png",
   "University of Georgia Libraries": "/icons/Georgia.png",
+  "American Philosophical Society": "/icons/APS.png",
+  "University of Southampton": "/icons/Southampton.png",
+  "Maxwell Whiteman Collection": "/icons/Penn.png",
 };
 
 function containsHebrew(text: string) {

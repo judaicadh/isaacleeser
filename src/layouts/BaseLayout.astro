@@ -4,6 +4,9 @@ import React from "react";
 
 import NavBar from "../components/NavBar.astro";
 import Footer from "../components/Footer.astro";
+
+const { pageTitle } = Astro.props;
+const site = "Gershwind-Bennett Isaac Leeser Digital Repository";
 ---
 
 <html lang="en">
@@ -13,7 +16,7 @@ import Footer from "../components/Footer.astro";
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 
     <meta name="generator" content="Astro" />
-    <title>Gershwind-Bennett Isaac Leeser Digital Repository</title>
+    <title>{pageTitle ? `${pageTitle} | ${site}` : site}</title>
 
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" id="silktide-consent-manager-css" href="https://cdn.jsdelivr.net/gh/silktide/consent-manager@v2.0.1/silktide-consent-manager.css" integrity="sha384-EdMq+R+YOnsbelo08wPenoTlnxbAyxI11NMIxzugx/qAsbh64KcOkqxYqq6pfvO/" crossorigin="anonymous">

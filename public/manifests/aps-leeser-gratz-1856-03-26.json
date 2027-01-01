@@ -1,0 +1,74 @@
+{
+ "@context": "http://iiif.io/api/presentation/2/context.json",
+ "@type": "sc:Manifest",
+ "@id": "https://leeser.judaicadhpenn.org/manifests/aps-leeser-gratz-1856-03-26.json",
+ "label": "Letter from Isaac Leeser to Rebecca Gratz, Philadelphia, Pennsylvania, 1856 March 26",
+ "attribution": "Courtesy of the American Philosophical Society. Gratz Family Papers, Mss.Ms.Coll.72, American Philosophical Society. Digitized by the Grayzel Digital Archive, Gratz College",
+ "license": "http://rightsstatements.org/vocab/NoC-NC/1.0/",
+ "viewingHint": "individuals",
+ "viewingDirection": "left-to-right",
+ "metadata": [
+  {
+   "label": "Title",
+   "value": [
+    "Letter from Isaac Leeser to Rebecca Gratz, Philadelphia, Pennsylvania, 1856 March 26"
+   ]
+  },
+  {
+   "label": "Date",
+   "value": [
+    "1856-03-26"
+   ]
+  },
+  {
+   "label": "Identifier",
+   "value": [
+    "RGC2027"
+   ]
+  }
+ ],
+ "related": {
+  "@id": "https://grayzel.gratz.edu/rgc/isaac-leeser-rebecca-gratz-0",
+  "format": "text/html"
+ },
+ "thumbnail": {
+  "@id": "https://leeser.judaicadhpenn.org/images/aps/aps-leeser-gratz-1856-03-26-thumb.jpg",
+  "@type": "dctypes:Image",
+  "format": "image/jpeg"
+ },
+ "sequences": [
+  {
+   "@type": "sc:Sequence",
+   "@id": "https://leeser.judaicadhpenn.org/manifests/aps-leeser-gratz-1856-03-26.json#sequence",
+   "canvases": [
+    {
+     "@type": "sc:Canvas",
+     "@id": "https://leeser.judaicadhpenn.org/manifests/aps-leeser-gratz-1856-03-26.json#canvas1",
+     "label": "Page 1",
+     "width": 1762,
+     "height": 2714,
+     "thumbnail": {
+      "@id": "https://leeser.judaicadhpenn.org/images/aps/aps-leeser-gratz-1856-03-26-thumb.jpg",
+      "@type": "dctypes:Image",
+      "format": "image/jpeg"
+     },
+     "images": [
+      {
+       "@type": "oa:Annotation",
+       "motivation": "sc:painting",
+       "@id": "https://leeser.judaicadhpenn.org/manifests/aps-leeser-gratz-1856-03-26.json#canvas1-image",
+       "on": "https://leeser.judaicadhpenn.org/manifests/aps-leeser-gratz-1856-03-26.json#canvas1",
+       "resource": {
+        "@id": "https://leeser.judaicadhpenn.org/images/aps/aps-leeser-gratz-1856-03-26.jpg",
+        "@type": "dctypes:Image",
+        "format": "image/jpeg",
+        "width": 1762,
+        "height": 2714
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

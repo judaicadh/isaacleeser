@@ -1,0 +1,194 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { slugify } from "../../scripts/slugify.js";
+import { people, peopleIn, lifeDates, yearSpan, tally } from "../../people/people";
+import type { Person } from "../../people/people";
+
+export const prerender = true;
+
+export function getStaticPaths() {
+    return people.map((person) => ({ params: { slug: person.slug }, props: { person } }));
+}
+
+const { person } = Astro.props as { person: Person };
+const { name, authority, items } = person;
+
+const list = (v: any): string[] => [v].flat(2).filter(Boolean).map(String);
+const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
+
+const sent = items.filter((i) => i.role === "from");
+const received = items.filter((i) => i.role === "to");
+const others = items.filter((i) => i.role === "by" || i.role === "with");
+
+const parts = [
+    sent.length && `${plural(sent.length, "letter")} from ${name}`,
+    received.length && `${plural(received.length, "letter")} to ${name}`,
+    others.length && plural(others.length, "other item"),
+].filter(Boolean);
+const span = yearSpan(items);
+const summary = `The repository holds ${new Intl.ListFormat("en").format(parts as string[])}${span ? `, dated ${span}` : ""}.`;
+
+const correspondents = tally(
+    [...sent, ...received]
+        .flatMap((i) => peopleIn(i.item.creators, i.item.contributors).filter((p) => p !== person && p.items.some((o) => o.slug === i.slug && o.role === (i.role === "from" ? "to" : "from"))))
+);
+const places = tally(sent.flatMap((i) => list(i.item.fromLocation)));
+const subjects = tally(items.flatMap((i) => list(i.item.subject).filter((s) => slugify(s))));
+const languages = tally(items.flatMap((i) => list(i.item.language))).map(([l]) => l);
+
+const counts = new Map(tally(items.map((i) => i.year).filter((y) => y !== null)) as [number, number][]);
+const years = [...counts.keys()].sort((a, b) => a - b);
+const scale = years.length > 2 && years.at(-1)! - years[0] <= 80
+    ? Array.from({ length: years.at(-1)! - years[0] + 1 }, (_, i) => years[0] + i)
+    : [];
+const most = Math.max(1, ...counts.values());
+
+const byYear = items.length > 60;
+const groups = byYear
+    ? [...years, null].map((y) => ({ label: y === null ? "Undated" : String(y), items: items.filter((i) => i.year === y) })).filter((g) => g.items.length)
+    : [{ label: "", items }];
+
+const ROLE = { from: "Sent", to: "Received", by: "Creator", with: "Named in the record" };
+const dates = lifeDates(authority);
+const links = [
+    authority?.wikipedia && { href: authority.wikipedia, label: "Wikipedia" },
+    authority?.wikidata && { href: authority.wikidata, label: "Wikidata" },
+    authority?.loc && { href: authority.loc, label: "Library of Congress" },
+].filter(Boolean) as { href: string; label: string }[];
+
+const heading = "mb-3 font-serif text-xl text-ink dark:text-gray-100";
+const pill = "inline-flex items-center gap-1.5 rounded-full border border-accent-200 bg-paper-light px-3 py-1 text-sm text-ink hover:bg-accent-50 dark:bg-gray-800 dark:text-gray-100";
+---
+
+<BaseLayout pageTitle={name}>
+    <section class="bg-paper-light/60 py-8 dark:bg-gray-900 lg:py-12">
+        <div class="mx-auto max-w-screen-xl px-4 font-sans sm:px-6 lg:px-8">
+            <nav aria-label="Breadcrumb" class="mb-6 text-sm text-ink-muted dark:text-gray-400">
+                <a href="/" class="hover:underline">Home</a><span aria-hidden="true" class="mx-2">›</span>
+                <a href="/people" class="hover:underline">People</a>
+            </nav>
+
+            <header class="flex flex-col gap-6 border-b border-accent-100 pb-8 sm:flex-row sm:items-start">
+                {authority?.image && (
+                    <figure class="w-36 shrink-0 sm:w-44">
+                        <img src={authority.image.src} alt={`Portrait of ${name}`} class="w-full rounded-md border border-accent-100" />
+                        <figcaption class="mt-1.5 text-xs leading-snug text-ink-muted dark:text-gray-400">
+                            {authority.image.artist && <>{authority.image.artist}. </>}
+                            <a href={authority.image.page} target="_blank" rel="noopener noreferrer" class="underline">Wikimedia Commons</a>, {authority.image.license.toLowerCase().startsWith("cc") ? authority.image.license : authority.image.license.toLowerCase()}
+                        </figcaption>
+                    </figure>
+                )}
+                <div class="min-w-0">
+                    <h1 class="font-serif text-3xl leading-tight text-ink dark:text-gray-100 sm:text-4xl">{name}</h1>
+                    {(dates || authority?.description) && (
+                        <p class="mt-1.5 text-lg text-ink-muted dark:text-gray-300">
+                            {[dates, authority?.description].filter(Boolean).join(" · ")}
+                        </p>
+                    )}
+                    <p class="mt-4 max-w-2xl leading-relaxed text-ink dark:text-gray-200">{summary}</p>
+                    {person.variants.length > 0 && (
+                        <p class="mt-3 max-w-2xl text-sm text-ink-muted dark:text-gray-400">Also cataloged as {person.variants.join("; ")}</p>
+                    )}
+                    {links.length > 0 && (
+                        <p class="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+                            {links.map((l) => <a href={l.href} target="_blank" rel="noopener noreferrer" class="text-ink underline hover:text-accent-700 dark:text-gray-100">{l.label}</a>)}
+                        </p>
+                    )}
+                </div>
+            </header>
+
+            <div class="mt-8 grid gap-10 lg:grid-cols-3">
+                <div class="min-w-0 lg:col-span-2">
+                    {scale.length > 0 && (
+                        <section class="mb-10">
+                            <h2 class={heading}>Items by year</h2>
+                            <div class="flex h-24 items-end gap-px border-b border-accent-200" role="img" aria-label={years.map((y) => `${y}: ${counts.get(y)}`).join(", ")}>
+                                {scale.map((y) => (
+                                    <div class="flex h-full min-w-0 flex-1 items-end" title={`${y}: ${plural(counts.get(y) || 0, "item")}`}>
+                                        <div class="w-full rounded-t-sm bg-ink-muted dark:bg-accent-200" style={`height:${counts.get(y) ? Math.max(4, (counts.get(y)! / most) * 100) : 0}%`}></div>
+                                    </div>
+                                ))}
+                            </div>
+                            <div class="mt-1 flex justify-between text-xs text-ink-muted dark:text-gray-400"><span>{scale[0]}</span><span>{scale.at(-1)}</span></div>
+                        </section>
+                    )}
+
+                    <h2 class={heading}>Letters and other items</h2>
+                    {groups.map((g) => {
+                        const rows = (
+                            <ul class="divide-y divide-accent-100">
+                                {g.items.map((i) => (
+                                    <li class="flex gap-4 py-3">
+                                        {!byYear && (
+                                            <a href={`/item/${i.slug}`} tabindex="-1" aria-hidden="true" class="h-20 w-16 shrink-0 overflow-hidden rounded border border-accent-100 bg-accent-50">
+                                                {i.thumbnail && <img src={i.thumbnail} alt="" loading="lazy" class="h-full w-full object-cover" />}
+                                            </a>
+                                        )}
+                                        <div class="min-w-0">
+                                            <a href={`/item/${i.slug}`} class="font-serif text-lg leading-snug text-ink hover:underline dark:text-gray-100">{i.title}</a>
+                                            <p class="mt-0.5 text-sm text-ink-muted dark:text-gray-400">{[i.date.replace(/~$/, " (approximate)") || "Undated", ROLE[i.role], i.type !== "Letter" && i.type].filter(Boolean).join(" · ")}</p>
+                                            {!byYear && i.item.description && <p class="mt-1 line-clamp-2 text-sm leading-relaxed text-ink dark:text-gray-300">{i.item.description}</p>}
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
+                        );
+                        return byYear ? (
+                            <details class="border-b border-accent-100">
+                                <summary class="cursor-pointer py-2.5 text-ink dark:text-gray-100"><span class="font-serif text-lg">{g.label}</span><span class="ml-2 text-sm text-ink-muted dark:text-gray-400">{plural(g.items.length, "item")}</span></summary>
+                                {rows}
+                            </details>
+                        ) : rows;
+                    })}
+                </div>
+
+                <div class="min-w-0">
+                    <div class="space-y-8">
+                        {correspondents.length > 0 && (
+                            <section>
+                                <h2 class={heading}>Correspondents</h2>
+                                <ul class="divide-y divide-accent-100 text-sm">
+                                    {correspondents.slice(0, 15).map(([p, n]) => (
+                                        <li class="flex items-baseline justify-between gap-3 py-1.5">
+                                            <a href={`/person/${p.slug}`} class="text-ink hover:underline dark:text-gray-100">{p.name}</a>
+                                            <span class="text-ink-muted dark:text-gray-400">{n.toLocaleString("en-US")}</span>
+                                        </li>
+                                    ))}
+                                </ul>
+                                {correspondents.length > 15 && (
+                                    <p class="mt-2 text-sm"><a href="/people" class="underline dark:text-gray-100">{`All ${correspondents.length.toLocaleString("en-US")} are in the list of people`}</a></p>
+                                )}
+                            </section>
+                        )}
+                        {places.length > 0 && (
+                            <section>
+                                <h2 class={heading}>Wrote from</h2>
+                                <div class="flex flex-wrap gap-2">
+                                    {places.slice(0, 12).map(([p, n]) => <a href={`/geography/${slugify(p)}`} class={pill}>{p} <span class="text-ink-muted dark:text-gray-400">{n}</span></a>)}
+                                </div>
+                            </section>
+                        )}
+                        {subjects.length > 0 && (
+                            <section>
+                                <h2 class={heading}>Subjects</h2>
+                                <div class="flex flex-wrap gap-2">
+                                    {subjects.slice(0, 14).map(([s, n]) => <a href={`/subject/${slugify(s)}`} class={pill}>{s} {n > 1 && <span class="text-ink-muted dark:text-gray-400">{n}</span>}</a>)}
+                                </div>
+                            </section>
+                        )}
+                        {languages.length > 0 && (
+                            <section>
+                                <h2 class={heading}>{languages.length > 1 ? "Languages" : "Language"}</h2>
+                                <p class="text-sm text-ink dark:text-gray-200">{languages.join(", ")}</p>
+                            </section>
+                        )}
+                    </div>
+                </div>
+            </div>
+
+            <p class="mt-12 border-t border-accent-100 pt-4 text-sm text-ink-muted dark:text-gray-400">
+                This page gathers items by the name in the catalog. People who shared a name may appear together, and one person may have more than one page.
+            </p>
+        </div>
+    </section>
+</BaseLayout>

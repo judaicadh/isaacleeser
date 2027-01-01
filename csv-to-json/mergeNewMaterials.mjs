@@ -23,8 +23,8 @@ const MAX_TEXT = 45000;
 
 // uuid -> thumbnail URL, or null when the repository no longer has the item
 const repo = JSON.parse(fs.readFileSync(path.join(here, "repositoryManifests.json"), "utf8"));
-// Letters held at Princeton and Florida Atlantic: one manifest per letter in public/manifests
-const partners = Object.assign({}, ...["princetonItems.json", "fauItems.json"].map((f) => JSON.parse(fs.readFileSync(path.join(here, f), "utf8"))));
+// Letters held at Princeton, Florida Atlantic, the American Philosophical Society and Southampton: one manifest per letter in public/manifests
+const partners = Object.assign({}, ...["princetonItems.json", "fauItems.json", "apsItems.json", "southamptonItems.json"].map((f) => JSON.parse(fs.readFileSync(path.join(here, f), "utf8"))));
 const manifest = (uuid) => `https://digitalrepository.library.upenn.edu/iiif/items/${uuid}/manifest`;
 const ark = (s) => (s || "").match(/81431\/([a-z0-9]+)/)?.[1] || "";
 
@@ -203,6 +203,8 @@ const TYPES = [
 const collection = (r) => {
   const c = get(r, "metadata.collection[1].value"), loc = get(r, "metadata.physical_location[1].value"), prov = multi(r, "provenance").join(" ");
   if (/Princeton University Library/.test(c)) return ["Princeton University Library", null];
+  if (/University of Southampton/.test(c)) return ["University of Southampton", null];
+  if (/American Philosophical Society/.test(c)) return ["American Philosophical Society", null];
   if (/Florida Atlantic/.test(c)) return ["Florida Atlantic University Libraries", null];
   if (/University of Georgia/.test(loc)) return ["University of Georgia Libraries", null];
   if (/Whiteman/.test(c)) return ["Maxwell Whiteman Collection", null];

@@ -13,6 +13,7 @@ export const COLLECTIONS: Node[] = [
       { value: "Arnold and Deanne Kaplan Isaac Leeser Collection", label: "Arnold and Deanne Kaplan Collection" },
       { value: "The Dropsie College Isaac Leeser Collection at the Penn Libraries", label: "Dropsie College Collection" },
       { value: "Sabato Morais Collection (University of Pennsylvania)", label: "Sabato Morais Collection" },
+      { value: "Maxwell Whiteman Collection", label: "Maxwell Whiteman Collection" },
     ],
   },
   { value: "The Abraham J. Karp Collection of Judaica Americana, Jewish Theological Seminary", label: "Jewish Theological Seminary (Karp Collection)" },
@@ -20,7 +21,8 @@ export const COLLECTIONS: Node[] = [
   { value: "Florida Atlantic University Libraries", label: "Florida Atlantic University Libraries" },
   { value: "University of Georgia Libraries", label: "University of Georgia Libraries" },
   { value: "American Jewish Historical Society", label: "American Jewish Historical Society" },
-  { value: "Maxwell Whiteman Collection", label: "Maxwell Whiteman Collection" },
+  { value: "American Philosophical Society", label: "American Philosophical Society" },
+  { value: "University of Southampton", label: "University of Southampton" },
 ];
 
 /** The collection itself, plus the institution it sits under. */

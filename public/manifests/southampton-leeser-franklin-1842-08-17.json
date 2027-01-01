@@ -1,0 +1,127 @@
+{
+ "@context": "http://iiif.io/api/presentation/2/context.json",
+ "@type": "sc:Manifest",
+ "@id": "https://leeser.judaicadhpenn.org/manifests/southampton-leeser-franklin-1842-08-17.json",
+ "label": "Letter from Isaac Leeser to Jacob A. Franklin, Philadelphia, Pennsylvania, 1842 August 17",
+ "attribution": "Courtesy of the University of Southampton. Papers of Jacob A. Franklin, MS 305 A1065/1, University of Southampton Library, Special Collections",
+ "viewingHint": "individuals",
+ "viewingDirection": "left-to-right",
+ "metadata": [
+  {
+   "label": "Title",
+   "value": [
+    "Letter from Isaac Leeser to Jacob A. Franklin, Philadelphia, Pennsylvania, 1842 August 17"
+   ]
+  },
+  {
+   "label": "Date",
+   "value": [
+    "1842-08-17"
+   ]
+  },
+  {
+   "label": "Identifier",
+   "value": [
+    "MS 305 A1065/1"
+   ]
+  }
+ ],
+ "related": {
+  "@id": "https://cdn.southampton.ac.uk/assets/imported/transforms/content-block/UsefulDownloads_Download/4797452FF5574EB29BD1A7FDAB01ADDD/MS305.pdf",
+  "format": "application/pdf"
+ },
+ "thumbnail": {
+  "@id": "https://leeser.judaicadhpenn.org/images/southampton/southampton-leeser-franklin-1842-08-17-1-thumb.jpg",
+  "@type": "dctypes:Image",
+  "format": "image/jpeg"
+ },
+ "sequences": [
+  {
+   "@type": "sc:Sequence",
+   "@id": "https://leeser.judaicadhpenn.org/manifests/southampton-leeser-franklin-1842-08-17.json#sequence",
+   "canvases": [
+    {
+     "@type": "sc:Canvas",
+     "@id": "https://leeser.judaicadhpenn.org/manifests/southampton-leeser-franklin-1842-08-17.json#canvas1",
+     "label": "Page 1",
+     "width": 1601,
+     "height": 2000,
+     "thumbnail": {
+      "@id": "https://leeser.judaicadhpenn.org/images/southampton/southampton-leeser-franklin-1842-08-17-1-thumb.jpg",
+      "@type": "dctypes:Image",
+      "format": "image/jpeg"
+     },
+     "images": [
+      {
+       "@type": "oa:Annotation",
+       "motivation": "sc:painting",
+       "@id": "https://leeser.judaicadhpenn.org/manifests/southampton-leeser-franklin-1842-08-17.json#canvas1-image",
+       "on": "https://leeser.judaicadhpenn.org/manifests/southampton-leeser-franklin-1842-08-17.json#canvas1",
+       "resource": {
+        "@id": "https://leeser.judaicadhpenn.org/images/southampton/southampton-leeser-franklin-1842-08-17-1.jpg",
+        "@type": "dctypes:Image",
+        "format": "image/jpeg",
+        "width": 1601,
+        "height": 2000
+       }
+      }
+     ]
+    },
+    {
+     "@type": "sc:Canvas",
+     "@id": "https://leeser.judaicadhpenn.org/manifests/southampton-leeser-franklin-1842-08-17.json#canvas2",
+     "label": "Page 2 and address",
+     "width": 1606,
+     "height": 2000,
+     "thumbnail": {
+      "@id": "https://leeser.judaicadhpenn.org/images/southampton/southampton-leeser-franklin-1842-08-17-2-thumb.jpg",
+      "@type": "dctypes:Image",
+      "format": "image/jpeg"
+     },
+     "images": [
+      {
+       "@type": "oa:Annotation",
+       "motivation": "sc:painting",
+       "@id": "https://leeser.judaicadhpenn.org/manifests/southampton-leeser-franklin-1842-08-17.json#canvas2-image",
+       "on": "https://leeser.judaicadhpenn.org/manifests/southampton-leeser-franklin-1842-08-17.json#canvas2",
+       "resource": {
+        "@id": "https://leeser.judaicadhpenn.org/images/southampton/southampton-leeser-franklin-1842-08-17-2.jpg",
+        "@type": "dctypes:Image",
+        "format": "image/jpeg",
+        "width": 1606,
+        "height": 2000
+       }
+      }
+     ]
+    },
+    {
+     "@type": "sc:Canvas",
+     "@id": "https://leeser.judaicadhpenn.org/manifests/southampton-leeser-franklin-1842-08-17.json#canvas3",
+     "label": "Enclosed prospectus",
+     "width": 1619,
+     "height": 2000,
+     "thumbnail": {
+      "@id": "https://leeser.judaicadhpenn.org/images/southampton/southampton-leeser-franklin-1842-08-17-3-thumb.jpg",
+      "@type": "dctypes:Image",
+      "format": "image/jpeg"
+     },
+     "images": [
+      {
+       "@type": "oa:Annotation",
+       "motivation": "sc:painting",
+       "@id": "https://leeser.judaicadhpenn.org/manifests/southampton-leeser-franklin-1842-08-17.json#canvas3-image",
+       "on": "https://leeser.judaicadhpenn.org/manifests/southampton-leeser-franklin-1842-08-17.json#canvas3",
+       "resource": {
+        "@id": "https://leeser.judaicadhpenn.org/images/southampton/southampton-leeser-franklin-1842-08-17-3.jpg",
+        "@type": "dctypes:Image",
+        "format": "image/jpeg",
+        "width": 1619,
+        "height": 2000
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

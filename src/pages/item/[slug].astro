@@ -4,6 +4,7 @@ import Clover from '../../components/Clover';
 import TEILoader from "../../components/TEILoader";
 import items from '../../data/items.json';
 import { slugify } from '../../scripts/slugify.js';
+import { peopleIn } from '../../people/people';
 import BackToSearch from "../../components/BackToSearch";
 import FavoritesButton from '../../components/FavoritesButton';
 
@@ -46,18 +47,6 @@ const getSchemaType = (type) => {
             return "CreativeWork";
     }
 };
-
-function normalizePersonName(name) {
-    if (!name) return "";
-    name = name.trim();
-    if (name.includes(",")) {
-        const parts = name.split(",");
-        const last = parts[0].trim();
-        const rest = parts.slice(1).join(",").trim();
-        return rest ? `${rest} ${last}` : last;
-    }
-    return name;
-}
 
 export async function getStaticPaths() {
     const paths = items
@@ -300,18 +289,18 @@ const draftNote = DRAFT_NOTES[itemData.transcriptionStatus];
                         <section>
                             <h3 class="mb-3 text-base font-serif text-gray-900 dark:text-gray-100">People</h3>
 
-                            {itemData.type?.toLowerCase() === "letter" && makeLinksMulti(itemData.creators).length > 0 ? (
+                            {itemData.type?.toLowerCase() === "letter" && peopleIn(itemData.creators).length > 0 ? (
                                     <div class="space-y-3">
                                         <p class="text-sm leading-relaxed">
                                             <span class="font-sans text-gray-500 dark:text-gray-400">Sender:</span>{" "}
-                                            {makeLinksMulti(itemData.creators).length > 0 ? (
-                                                makeLinksMulti(itemData.creators).map((p, i, arr) => (
+                                            {peopleIn(itemData.creators).length > 0 ? (
+                                                peopleIn(itemData.creators).map((p, i, arr) => (
                                                         <>
                                                             <a
                                                                     href={`/person/${p.slug}`}
                                                                     class="break-words underline text-ink hover:text-accent-700 dark:text-gray-100 dark:hover:text-accent-200"
                                                             >
-                                                                {normalizePersonName(p.name)}
+                                                                {p.name}
                                                             </a>
                                                             {i < arr.length - 1 && ", "}
                                                         </>
@@ -323,14 +312,14 @@ const draftNote = DRAFT_NOTES[itemData.transcriptionStatus];
 
                                         <p class="text-sm leading-relaxed">
                                             <span class="font-sans text-gray-500 dark:text-gray-400">Recipient:</span>{" "}
-                                            {makeLinksMulti(rawContributors).length > 0 ? (
-                                                makeLinksMulti(rawContributors).map((p, i, arr) => (
+                                            {peopleIn(rawContributors).length > 0 ? (
+                                                peopleIn(rawContributors).map((p, i, arr) => (
                                                         <>
                                                             <a
                                                                     href={`/person/${p.slug}`}
                                                                     class="break-words underline text-ink hover:text-accent-700 dark:text-gray-100 dark:hover:text-accent-200"
                                                             >
-                                                                {normalizePersonName(p.name)}
+                                                                {p.name}
                                                             </a>
                                                             {i < arr.length - 1 && ", "}
                                                         </>
@@ -343,14 +332,14 @@ const draftNote = DRAFT_NOTES[itemData.transcriptionStatus];
                                 ) : (
                                 <p class="text-sm leading-relaxed">
                                     <span class="font-sans text-gray-500 dark:text-gray-400">People:</span>{" "}
-                                    {makeLinksMulti(uniqueNames).length > 0 ? (
-                                        makeLinksMulti(uniqueNames).map((p, i, arr) => (
+                                    {peopleIn(uniqueNames).length > 0 ? (
+                                        peopleIn(uniqueNames).map((p, i, arr) => (
                                                 <>
                                                     <a
                                                             href={`/person/${p.slug}`}
                                                             class="break-words underline text-ink hover:text-accent-700 dark:text-gray-100 dark:hover:text-accent-200"
                                                     >
-                                                        {normalizePersonName(p.name)}
+                                                        {p.name}
                                                     </a>
                                                     {i < arr.length - 1 && ", "}
                                                 </>
