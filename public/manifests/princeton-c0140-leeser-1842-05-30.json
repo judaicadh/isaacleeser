@@ -1,0 +1,142 @@
+{
+ "@context": "http://iiif.io/api/presentation/2/context.json",
+ "@type": "sc:Manifest",
+ "@id": "https://leeser.judaicadhpenn.org/manifests/princeton-c0140-leeser-1842-05-30.json",
+ "label": "Letter from Isaac Leeser to Zalma Rehine, Philadelphia, Pennsylvania, 1842 May 30",
+ "attribution": "Courtesy of Princeton University Library. General Manuscripts Miscellaneous Collection, C0140, Manuscripts Division, Department of Special Collections, Princeton University Library",
+ "license": "http://rightsstatements.org/vocab/CNE/1.0/",
+ "logo": "https://figgy.princeton.edu/pul_logo_icon.png",
+ "viewingHint": "individuals",
+ "viewingDirection": "left-to-right",
+ "metadata": [
+  {
+   "label": "Title",
+   "value": [
+    "Letter from Isaac Leeser to Zalma Rehine, Philadelphia, Pennsylvania, 1842 May 30"
+   ]
+  },
+  {
+   "label": "Date",
+   "value": [
+    "1842-05-30"
+   ]
+  },
+  {
+   "label": "Identifier",
+   "value": [
+    "ark:/88435/dct148fz05h"
+   ]
+  },
+  {
+   "label": "Location",
+   "value": [
+    "C0140, Box 29, Manuscripts Division, Department of Special Collections, Princeton University Library"
+   ]
+  }
+ ],
+ "related": {
+  "@id": "https://findingaids.princeton.edu/catalog/C0140_c01759",
+  "format": "text/html"
+ },
+ "within": "https://figgy.princeton.edu/concern/scanned_resources/fa2ca104-17f7-4fdc-9fd5-02576231e973/manifest",
+ "thumbnail": {
+  "@id": "https://iiif-cloud.princeton.edu/iiif/2/50%2F4a%2F04%2F504a04ad2df740048f07de090cfd334b%2Fintermediate_file/full/!200,150/0/default.jpg",
+  "service": {
+   "@context": "http://iiif.io/api/image/2/context.json",
+   "@id": "https://iiif-cloud.princeton.edu/iiif/2/50%2F4a%2F04%2F504a04ad2df740048f07de090cfd334b%2Fintermediate_file",
+   "profile": "http://iiif.io/api/image/2/level2.json"
+  }
+ },
+ "sequences": [
+  {
+   "@type": "sc:Sequence",
+   "@id": "https://leeser.judaicadhpenn.org/manifests/princeton-c0140-leeser-1842-05-30.json#sequence",
+   "canvases": [
+    {
+     "@type": "sc:Canvas",
+     "@id": "https://figgy.princeton.edu/concern/scanned_resources/fa2ca104-17f7-4fdc-9fd5-02576231e973/manifest/canvas/afc6fe76-b027-4f10-8094-d9b49b74399e",
+     "label": "Page 1",
+     "thumbnail": {
+      "@id": "https://iiif-cloud.princeton.edu/iiif/2/50%2F4a%2F04%2F504a04ad2df740048f07de090cfd334b%2Fintermediate_file/full/!200,150/0/default.jpg",
+      "service": {
+       "@context": "http://iiif.io/api/image/2/context.json",
+       "@id": "https://iiif-cloud.princeton.edu/iiif/2/50%2F4a%2F04%2F504a04ad2df740048f07de090cfd334b%2Fintermediate_file",
+       "profile": "http://iiif.io/api/image/2/level2.json"
+      }
+     },
+     "rendering": [
+      {
+       "@id": "https://figgy.princeton.edu/downloads/afc6fe76-b027-4f10-8094-d9b49b74399e/file/da079ba8-3141-4941-a76c-c3ee4201c3d4",
+       "label": "Download the original file",
+       "format": "image/tiff"
+      }
+     ],
+     "width": 6439,
+     "height": 8241,
+     "images": [
+      {
+       "@type": "oa:Annotation",
+       "motivation": "sc:painting",
+       "resource": {
+        "@type": "dctypes:Image",
+        "@id": "https://iiif-cloud.princeton.edu/iiif/2/50%2F4a%2F04%2F504a04ad2df740048f07de090cfd334b%2Fintermediate_file/full/1000,/0/default.jpg",
+        "height": 8241,
+        "width": 6439,
+        "format": "image/jpeg",
+        "service": {
+         "@context": "http://iiif.io/api/image/2/context.json",
+         "@id": "https://iiif-cloud.princeton.edu/iiif/2/50%2F4a%2F04%2F504a04ad2df740048f07de090cfd334b%2Fintermediate_file",
+         "profile": "http://iiif.io/api/image/2/level2.json"
+        }
+       },
+       "@id": "https://figgy.princeton.edu/concern/scanned_resources/fa2ca104-17f7-4fdc-9fd5-02576231e973/manifest/image/afc6fe76-b027-4f10-8094-d9b49b74399e",
+       "on": "https://figgy.princeton.edu/concern/scanned_resources/fa2ca104-17f7-4fdc-9fd5-02576231e973/manifest/canvas/afc6fe76-b027-4f10-8094-d9b49b74399e"
+      }
+     ]
+    },
+    {
+     "@type": "sc:Canvas",
+     "@id": "https://figgy.princeton.edu/concern/scanned_resources/fa2ca104-17f7-4fdc-9fd5-02576231e973/manifest/canvas/50bc2c53-8166-42cc-910d-b573e51ea163",
+     "label": "Page 2",
+     "thumbnail": {
+      "@id": "https://iiif-cloud.princeton.edu/iiif/2/43%2F3b%2F34%2F433b3499dcd1485c9e7986d5da418e5e%2Fintermediate_file/full/!200,150/0/default.jpg",
+      "service": {
+       "@context": "http://iiif.io/api/image/2/context.json",
+       "@id": "https://iiif-cloud.princeton.edu/iiif/2/43%2F3b%2F34%2F433b3499dcd1485c9e7986d5da418e5e%2Fintermediate_file",
+       "profile": "http://iiif.io/api/image/2/level2.json"
+      }
+     },
+     "rendering": [
+      {
+       "@id": "https://figgy.princeton.edu/downloads/50bc2c53-8166-42cc-910d-b573e51ea163/file/dd39b508-0f50-48ec-b3bf-e156d245931a",
+       "label": "Download the original file",
+       "format": "image/tiff"
+      }
+     ],
+     "width": 6446,
+     "height": 8264,
+     "images": [
+      {
+       "@type": "oa:Annotation",
+       "motivation": "sc:painting",
+       "resource": {
+        "@type": "dctypes:Image",
+        "@id": "https://iiif-cloud.princeton.edu/iiif/2/43%2F3b%2F34%2F433b3499dcd1485c9e7986d5da418e5e%2Fintermediate_file/full/1000,/0/default.jpg",
+        "height": 8264,
+        "width": 6446,
+        "format": "image/jpeg",
+        "service": {
+         "@context": "http://iiif.io/api/image/2/context.json",
+         "@id": "https://iiif-cloud.princeton.edu/iiif/2/43%2F3b%2F34%2F433b3499dcd1485c9e7986d5da418e5e%2Fintermediate_file",
+         "profile": "http://iiif.io/api/image/2/level2.json"
+        }
+       },
+       "@id": "https://figgy.princeton.edu/concern/scanned_resources/fa2ca104-17f7-4fdc-9fd5-02576231e973/manifest/image/50bc2c53-8166-42cc-910d-b573e51ea163",
+       "on": "https://figgy.princeton.edu/concern/scanned_resources/fa2ca104-17f7-4fdc-9fd5-02576231e973/manifest/canvas/50bc2c53-8166-42cc-910d-b573e51ea163"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

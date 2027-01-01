@@ -1,3 +1,4 @@
+import { arranged, withParent } from "../search/collections";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { CircleMarker, MapContainer, TileLayer, Tooltip, useMapEvents } from "react-leaflet";
 import type { LatLngBounds, Map as LeafletMap } from "leaflet";
@@ -102,7 +103,7 @@ export default function GeoSearch() {
                     (i) =>
                         (!found || found.slugs.has(i[0])) &&
                         (allYears || (i[3] !== null && i[3] >= years[0] * 10000 && i[3] < (years[1] + 1) * 10000)) &&
-                        (!collection || data.collections[i[4]] === collection) &&
+                        (!collection || withParent(data.collections[i[4]]).includes(collection)) &&
                         (!type || data.types[i[5]] === type) &&
                         (!images || i[6] === 1),
                 ),
@@ -157,7 +158,12 @@ export default function GeoSearch() {
                     Collection
                     <select value={collection} onChange={(e) => setCollection(e.target.value)} className={`${field} mt-1 font-normal`}>
                         <option value="">All collections</option>
-                        {data && [...data.collections].sort().map((c) => <option key={c}>{c}</option>)}
+                        {data && arranged(data.collections).flatMap((c) => [
+                            ...(data.collections.includes(c.value) || c.children ? [<option key={c.value} value={c.value}>{c.label}</option>] : []),
+                            ...(c.children || []).filter((k) => data.collections.includes(k.value)).map((k) => (
+                                <option key={k.value} value={k.value}>{`\u00a0\u00a0\u00a0\u00a0${k.label}`}</option>
+                            )),
+                        ])}
                     </select>
                 </label>
                 <label className="text-sm font-medium text-ink">

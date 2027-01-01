@@ -1,0 +1,128 @@
+{
+ "@context": "http://iiif.io/api/presentation/2/context.json",
+ "@type": "sc:Manifest",
+ "@id": "https://leeser.judaicadhpenn.org/manifests/fau-cass-1854-04-13.json",
+ "label": "Letter from Lewis Cass to Isaac Leeser, Washington, D.C., 1854 April 13",
+ "attribution": "Courtesy of Florida Atlantic University Libraries. Marvin and Sybil Weiner Spirit of America Manuscripts Collection, B3F33, Florida Atlantic University Libraries",
+ "license": "http://rightsstatements.org/vocab/NoC-US/1.0/",
+ "viewingHint": "individuals",
+ "viewingDirection": "left-to-right",
+ "metadata": [
+  {
+   "label": "Title",
+   "value": [
+    "Letter from Lewis Cass to Isaac Leeser, Washington, D.C., 1854 April 13"
+   ]
+  },
+  {
+   "label": "Date",
+   "value": [
+    "1854-04-13"
+   ]
+  },
+  {
+   "label": "Identifier",
+   "value": [
+    "fauwdlb3f33"
+   ]
+  }
+ ],
+ "related": {
+  "@id": "https://fau.isle.flvc.org/islandora/letter-lewis-cass-1859",
+  "format": "text/html"
+ },
+ "thumbnail": {
+  "@id": "https://leeser.judaicadhpenn.org/images/fau/fau-cass-1854-04-13-1-thumb.jpg",
+  "@type": "dctypes:Image",
+  "format": "image/jpeg"
+ },
+ "sequences": [
+  {
+   "@type": "sc:Sequence",
+   "@id": "https://leeser.judaicadhpenn.org/manifests/fau-cass-1854-04-13.json#sequence",
+   "canvases": [
+    {
+     "@type": "sc:Canvas",
+     "@id": "https://leeser.judaicadhpenn.org/manifests/fau-cass-1854-04-13.json#canvas1",
+     "label": "Page 1",
+     "width": 2200,
+     "height": 3200,
+     "thumbnail": {
+      "@id": "https://leeser.judaicadhpenn.org/images/fau/fau-cass-1854-04-13-1-thumb.jpg",
+      "@type": "dctypes:Image",
+      "format": "image/jpeg"
+     },
+     "images": [
+      {
+       "@type": "oa:Annotation",
+       "motivation": "sc:painting",
+       "@id": "https://leeser.judaicadhpenn.org/manifests/fau-cass-1854-04-13.json#canvas1-image",
+       "on": "https://leeser.judaicadhpenn.org/manifests/fau-cass-1854-04-13.json#canvas1",
+       "resource": {
+        "@id": "https://leeser.judaicadhpenn.org/images/fau/fau-cass-1854-04-13-1.jpg",
+        "@type": "dctypes:Image",
+        "format": "image/jpeg",
+        "width": 2200,
+        "height": 3200
+       }
+      }
+     ]
+    },
+    {
+     "@type": "sc:Canvas",
+     "@id": "https://leeser.judaicadhpenn.org/manifests/fau-cass-1854-04-13.json#canvas2",
+     "label": "Pages 2-3",
+     "width": 4200,
+     "height": 3200,
+     "thumbnail": {
+      "@id": "https://leeser.judaicadhpenn.org/images/fau/fau-cass-1854-04-13-2-thumb.jpg",
+      "@type": "dctypes:Image",
+      "format": "image/jpeg"
+     },
+     "images": [
+      {
+       "@type": "oa:Annotation",
+       "motivation": "sc:painting",
+       "@id": "https://leeser.judaicadhpenn.org/manifests/fau-cass-1854-04-13.json#canvas2-image",
+       "on": "https://leeser.judaicadhpenn.org/manifests/fau-cass-1854-04-13.json#canvas2",
+       "resource": {
+        "@id": "https://leeser.judaicadhpenn.org/images/fau/fau-cass-1854-04-13-2.jpg",
+        "@type": "dctypes:Image",
+        "format": "image/jpeg",
+        "width": 4200,
+        "height": 3200
+       }
+      }
+     ]
+    },
+    {
+     "@type": "sc:Canvas",
+     "@id": "https://leeser.judaicadhpenn.org/manifests/fau-cass-1854-04-13.json#canvas3",
+     "label": "Engraved portrait",
+     "width": 2600,
+     "height": 3800,
+     "thumbnail": {
+      "@id": "https://leeser.judaicadhpenn.org/images/fau/fau-cass-1854-04-13-3-thumb.jpg",
+      "@type": "dctypes:Image",
+      "format": "image/jpeg"
+     },
+     "images": [
+      {
+       "@type": "oa:Annotation",
+       "motivation": "sc:painting",
+       "@id": "https://leeser.judaicadhpenn.org/manifests/fau-cass-1854-04-13.json#canvas3-image",
+       "on": "https://leeser.judaicadhpenn.org/manifests/fau-cass-1854-04-13.json#canvas3",
+       "resource": {
+        "@id": "https://leeser.judaicadhpenn.org/images/fau/fau-cass-1854-04-13-3.jpg",
+        "@type": "dctypes:Image",
+        "format": "image/jpeg",
+        "width": 2600,
+        "height": 3800
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

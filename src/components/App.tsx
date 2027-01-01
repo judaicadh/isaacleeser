@@ -14,6 +14,7 @@ import {
   useClearRefinements,
 } from "react-instantsearch";
 import CustomHits from "./CustomHits";
+import CollectionFilter from "./CollectionFilter";
 
 import { Dialog, Transition, DialogTitle, DialogPanel } from "@headlessui/react";
 import DateRangeSlider from "@components/DateRangeSlider";
@@ -230,21 +231,7 @@ function FilterModal({
                 <h3 className="mb-3 text-sm font-semibold font-sans text-ink">
                   Collection
                 </h3>
-                <RefinementList
-                  attribute="collection"
-                  classNames={{
-                    root: "space-y-2",
-                    list: "space-y-2 p-1",
-                    item: "flex items-start", // items-start so text aligns top if it wraps
-                    label:
-                      "flex w-full items-start gap-2 text-sm font-body text-ink dark:text-gray-200 cursor-pointer",
-                    checkbox:
-                      "h-4 w-4 mt-0.5 rounded border-gray-300 text-accent-200 focus:ring-accent-200 dark:border-gray-600 dark:bg-gray-700",
-                    labelText: "flex-1 whitespace-normal break-words", // ✅ wrap text
-                    count:
-                      "ml-auto inline-flex items-center rounded-full bg-accent-100 px-2 py-0.5 text-xs font-medium text-accent-700 dark:bg-gray-700 dark:text-gray-300",
-                  }}
-                />
+                <CollectionFilter />
               </div>
 
               {/* Date filter */}

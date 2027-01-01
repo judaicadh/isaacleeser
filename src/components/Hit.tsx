@@ -36,6 +36,9 @@ const institutionIcons: Record<string, string> = {
   "Sabato Morais Collection (University of Pennsylvania)": "/icons/Penn.png",
   "American Jewish Archives": "/icons/AJA.png",
   "JTS": "/icons/JTS.png",
+  "Princeton University Library": "/icons/Princeton.png",
+  "Florida Atlantic University Libraries": "/icons/FAU.png",
+  "University of Georgia Libraries": "/icons/Georgia.png",
 };
 
 function containsHebrew(text: string) {

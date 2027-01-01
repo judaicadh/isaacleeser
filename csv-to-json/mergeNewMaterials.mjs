@@ -23,6 +23,8 @@ const MAX_TEXT = 45000;
 
 // uuid -> thumbnail URL, or null when the repository no longer has the item
 const repo = JSON.parse(fs.readFileSync(path.join(here, "repositoryManifests.json"), "utf8"));
+// Letters held at Princeton and Florida Atlantic: one manifest per letter in public/manifests
+const partners = Object.assign({}, ...["princetonItems.json", "fauItems.json"].map((f) => JSON.parse(fs.readFileSync(path.join(here, f), "utf8"))));
 const manifest = (uuid) => `https://digitalrepository.library.upenn.edu/iiif/items/${uuid}/manifest`;
 const ark = (s) => (s || "").match(/81431\/([a-z0-9]+)/)?.[1] || "";
 
@@ -161,8 +163,10 @@ const REGION = {
   Chicago: ["Illinois"], Boston: ["Massachusetts"], Pittsburgh: ["Pennsylvania"], "St. Louis": ["Missouri"],
   "San Francisco": ["California"], London: ["United Kingdom", "England", "Great Britain"], Montreal: ["Canada", "Quebec", "Québec"],
   Montréal: ["Canada", "Quebec", "Québec"], Kingston: ["Jamaica"], Washington: ["District of Columbia", "D.C."], Curaçao: ["Curaçao"],
-  "Puerto Cabello": ["Venezuela"],
+  "Puerto Cabello": ["Venezuela"], "La Guaira": ["Venezuela"],
 };
+// Places no earlier item uses; coordinates from Wikidata
+const NEW_PLACES = { "La Guaira": { _geoloc: { lat: 10.6, lng: -66.93306 }, fromLocationWikidata: "Q873405" } };
 const ABBR = { "N.Y.": "New York", "Pa.": "Pennsylvania", "S.C.": "South Carolina", "La.": "Louisiana", "Md.": "Maryland", "Mass.": "Massachusetts", "Va.": "Virginia", "Ga.": "Georgia", "Ala.": "Alabama", "Ill.": "Illinois", "Mo.": "Missouri", "Ky.": "Kentucky", "Calif.": "California" };
 const RENAME = { "New York": "New York City", Washington: "Washington, D.C.", Montréal: "Montreal" };
 const place = (value) => {
@@ -174,7 +178,7 @@ const place = (value) => {
   if (parts.length === 1 && !paren && !REGION[city]) return { name: city };
   const name = RENAME[city] || city;
   const known = REGION[city] && (region.some((x) => REGION[city].includes(x)) || city === "Curaçao");
-  const ex = known && places[name]?.[0];
+  const ex = known && (places[name]?.[0] || NEW_PLACES[name]);
   return { name: known || !REGION[city] ? name : `${city}, ${region.at(-1) || ""}`, geo: ex?._geoloc, wd: ex?.fromLocationWikidata };
 };
 const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -198,6 +202,9 @@ const TYPES = [
 ];
 const collection = (r) => {
   const c = get(r, "metadata.collection[1].value"), loc = get(r, "metadata.physical_location[1].value"), prov = multi(r, "provenance").join(" ");
+  if (/Princeton University Library/.test(c)) return ["Princeton University Library", null];
+  if (/Florida Atlantic/.test(c)) return ["Florida Atlantic University Libraries", null];
+  if (/University of Georgia/.test(loc)) return ["University of Georgia Libraries", null];
   if (/Whiteman/.test(c)) return ["Maxwell Whiteman Collection", null];
   if (/Kaplan/.test(c)) return ["Arnold and Deanne Kaplan Isaac Leeser Collection", "http://www.wikidata.org/wiki/Q124370244"];
   if (/American Jewish Historical Society/.test(loc + prov)) return ["American Jewish Historical Society", null];
@@ -220,6 +227,7 @@ for (const r of recs) {
   if (!title) { n("no title: not added"); continue; }
 
   const whiteman = /^Whiteman/.test(r.record_source);
+  const partner = partners[ids[0]];
   const id = a || (whiteman ? "" : ids[0]) || "";
   const base = id ? slugify(id) : slugify(`whiteman ${title.replace(/^Letter from /, "")}`).slice(0, 110).replace(/-+$/, "");
   let slug = base;
@@ -237,8 +245,8 @@ for (const r of recs) {
   const greg = dates.filter((d) => /^\d{4}/.test(d));
   const loc = multi(r, "location");
   // Only a stated or single place for a "Letter from" title is certainly the place of writing.
-  const from = whiteman || (loc.length === 1 && /^Letter from/.test(title)) ? place(loc[0]) : null;
-  const to = whiteman ? place(loc[1]) : null;
+  const from = whiteman || partner || (loc.length === 1 && /^Letter from/.test(title)) ? place(loc[0]) : null;
+  const to = whiteman || partner ? place(loc[1]) : null;
   const [coll, collUri] = collection(r);
 
   items.push({
@@ -250,8 +258,8 @@ for (const r of recs) {
     unix: greg[0] ? unix(greg[0]) : "",
     creators: [...new Set(creators)],
     contributors: [...new Set(contributors)],
-    thumbnail: live(r) || PLACEHOLDER,
-    manifestUrl: live(r) ? [manifest(r.uuid)] : [],
+    thumbnail: partner?.thumbnail || live(r) || PLACEHOLDER,
+    manifestUrl: partner ? [partner.manifest] : live(r) ? [manifest(r.uuid)] : [],
     type,
     collection_uri: collUri,
     collection: coll,
@@ -265,10 +273,12 @@ for (const r of recs) {
     rowIndex: ++rowIndex,
     ...(from?.geo ? { _geoloc: from.geo } : {}),
     ...textFields(r, slug),
+    ...(partner ? { credit: partner.credit, sourceUrl: partner.sourceUrl } : {}),
+    ...(coll === "University of Georgia Libraries" ? { credit: get(r, "metadata.physical_location[1].value") } : {}),
     addedFrom: TAG,
   });
   n("NEW");
-  n(`new | ${coll} | ${hasText(r) ? "text" : "no text"} | ${live(r) ? "images" : "no images"}`);
+  n(`new | ${coll} | ${hasText(r) ? "text" : "no text"} | ${partner || live(r) ? "images" : "no images"}`);
 }
 
 fs.writeFileSync(itemsPath, JSON.stringify(items, null, 2));
